@@ -413,7 +413,7 @@ function maakMenubalk(site, menu, siteBasis) {
         <div class="breedte">
             <a class="merk" href="${pad('./', siteBasis)}">
                 ${site.logo ? `<img src="${site.logo}" alt="">` : ''}
-                ${site.naam ? `<span>${ontsnap(site.naam)}</span>` : ''}
+                ${site.naam ? `<span>${opmaak(site.naam, siteBasis)}</span>` : ''}
             </a>
             <button class="menuknop" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
             <nav>${menu ? markdownNaarHtml(menu.regels, menu.basis) : ''}</nav>
