@@ -568,7 +568,8 @@ function maakLetterkiezer(kaart, kies) {
 function vormKeuze(sleutel) {
     const { naam, opties } = SEGMENTEN[sleutel];
     return `<fieldset class="sk-segment"><legend>${naam}</legend>${Object.entries(opties).map(([w, t]) =>
-        `<button type="button" data-vorm="${sleutel}" data-id="${w}" aria-pressed="false">${t}</button>`).join('')}</fieldset>`;
+        `<button type="button" data-vorm="${sleutel}" data-id="${w}" aria-pressed="false"${sleutel === 'hoeken'   // elke hoekknop toont zijn eigen hoek
+            ? ` style="border-radius: calc(var(${woordVariabele('--rond', w)}) * .85)"` : ''}>${t}</button>`).join('')}</fieldset>`;
 }
 
 
