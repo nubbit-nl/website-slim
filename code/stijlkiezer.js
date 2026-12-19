@@ -119,6 +119,7 @@ const SEGMENTEN = {
 };
 // De rollen van de pagina per achtergrond; gelijk aan [thema licht|zacht|donker] in site.md
 const BASIS = {
+    licht: { achtergrond: 'licht', tekst: 'donker', koppen: 'donker', accent: 'primair', knoptekst: 'licht' },
     zacht: { achtergrond: 'zacht', tekst: 'donker', koppen: 'donker', accent: 'primair', knoptekst: 'licht' },
     donker: { achtergrond: 'donker', tekst: 'licht', koppen: 'licht', accent: 'accent', knoptekst: 'donker' },
 };
@@ -127,7 +128,7 @@ const BASIS = {
 
 const SLEUTEL = 'stijlkiezer';
 const STANDAARD = {
-    palet: '', font: '', basis: 'licht', hoeken: '', ruimte: '', invagen: '',   // '' = zoals in site.md
+    palet: '', font: '', basis: '', hoeken: '', ruimte: '', invagen: '',   // '' = zoals in site.md
     eigen: null,        // eigen palet: { k: {rol: '#hex'}, slot: {rol: true}, harmonie }; palet: 'eigen' gebruikt het
     eigenFont: null,    // eigen letters: { kop, tekst }; font: 'eigen' gebruikt ze
     notitie: '',
@@ -210,6 +211,7 @@ const lettersNu = () => font() ?? { kop: css('--font-koppen').replace(/['"]/g, '
 function vormNu(sleutel) {
     if (st[sleutel]) return st[sleutel];
     if (sleutel === 'invagen') return siteInvagen;
+    if (sleutel === 'basis') return siteStijl.stijl.thema ?? '';   // een ander thema (bijv. primair) is geen van de knoppen
     const { variabele, woorden } = VORM[sleutel];
     return woorden.find(w => css(woordVariabele(variabele, w)) === css(variabele)) ?? '';
 }
@@ -744,20 +746,25 @@ function samenvatting(compleet) {
     const regels = [
         `Palet: ${p?.naam ?? 'eigen kleuren uit site.md'}`,
         `Letters: ${f ? `${f.naam} (${f.kop} + ${f.tekst})` : 'eigen letters uit site.md'}`,
-        `Vorm: achtergrond ${st.basis} · hoeken ${vormNu('hoeken') || 'eigen maat'} · ruimte ${vormNu('ruimte') || 'eigen maat'} · invagen ${vormNu('invagen')}`,
+        `Vorm: achtergrond ${vormNu('basis')} · hoeken ${vormNu('hoeken') || 'eigen maat'} · ruimte ${vormNu('ruimte') || 'eigen maat'} · invagen ${vormNu('invagen')}`,
     ];
     if (compleet && st.notitie.trim()) regels.push('', `Opmerkingen: ${st.notitie.trim()}`);
-    if (compleet) regels.push('', `Bekijk het zelf: ${deelLink()}`, '', 'Voor site.md:', ...siteMd());
+    if (compleet) regels.push('', `Bekijk het zelf: ${deelLink()}`, '', 'Voor site.md (vervang [stijl] en [kleuren] door deze twee blokken):', '', ...siteMd());
     return regels.join('\n');
 }
 
-// De keuze als regels voor site.md: zo neem je hem één op één over
+// De keuze als de blokken [stijl] en [kleuren] voor site.md, compleet: ze vervangen die blokken in hun geheel.
+// Wat de bezoeker niet zelf kiest, komt uit site.md (siteStijl in script.js), zoals een eigen maat (hoeken: 9).
 function siteMd() {
-    const p = palet(), f = font();
-    const vorm = ['hoeken', 'ruimte', 'invagen'].filter(vormNu).map(k => `${k}: ${vormNu(k)}`);   // een eigen maat staat al in site.md
-    const letters = f ? [`font-koppen: ${f.kop}`, `font-tekst: ${f.tekst}`] : [];   // eigen letters en kleuren staan al in site.md
-    const kleuren = p ? ['', '[kleuren]', ...Object.entries(p.k).map(([naam, waarde]) => `${naam}: ${waarde}`)] : [];
-    return ['[site]', ...letters, `thema: ${st.basis}`, ...vorm, ...kleuren];
+    const p = palet(), { kop, tekst } = lettersNu();
+    const eigen = siteStijl.stijl;
+    const thema = vormNu('basis');
+    const vorm = ['hoeken', 'ruimte', 'invagen'].map(k => [k, vormNu(k) || eigen[k]]).filter(([, w]) => w).map(([k, w]) => `${k}: ${w}`);
+    // De zes rollen, en daarna kleuren die site.md verder nog heeft (die gebruikt de stijlkiezer niet, maar de site misschien wel)
+    const kleur = naam => (p?.k[naam] ?? css(`--kleur-${naam}`)).toUpperCase();
+    const extra = Object.entries(siteStijl.kleuren).filter(([naam]) => !ROLLEN.includes(naam));
+    return ['[stijl]', `font-koppen: ${kop}`, `font-tekst: ${tekst}`, `thema: ${thema}`, ...vorm,
+        '', '[kleuren]', ...ROLLEN.map(naam => `${naam}: ${kleur(naam)}`), ...extra.map(([naam, waarde]) => `${naam}: ${waarde}`)];
 }
 
 function werkSamenvattingBij() {

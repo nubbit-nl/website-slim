@@ -1,6 +1,6 @@
 /*
  * Bouwt de pagina op uit twee tekstbestanden:
- *   - site.md: instellingen die voor de hele site gelden (naam, logo, vorm, kleuren, thema's, menu, footer)
+ *   - site.md: instellingen die voor de hele site gelden (naam, logo, maten, stijl, kleuren, thema's, menu, footer)
  *   - de .md van deze pagina: de rijen en secties, en eventueel instellingen die afwijken
  *
  * Welke bestanden dat zijn, staat in de HTML-pagina:
@@ -17,7 +17,7 @@ const scriptTag = document.currentScript;
 
 // De markeringen die een nieuw blok beginnen, bijvoorbeeld [sectie thema=primair].
 // Een markering staat altijd alleen op een regel.
-const MARKERING = /^\[(site|kleuren|thema|menu|footer|rij|sectie|kaart|tijdlijn)\b\s*(.*)\]$/;
+const MARKERING = /^\[(site|stijl|kleuren|thema|menu|footer|rij|sectie|kaart|tijdlijn)\b\s*(.*)\]$/;
 
 // Knipt de tekst op in blokken: bij elke markering begint een nieuw blok.
 // Tekst vóór de eerste markering hoort bij geen enkel blok en wordt dus niet getoond.
@@ -38,7 +38,7 @@ function splitsInBlokken(tekst) {
 // `basis` is de locatie van het bestand; paden in het bestand gelden vanaf daar.
 // Na [footer] horen alle rijen bij de footer; [footer] staat dus altijd als laatste.
 function leesBestand(tekst, basis) {
-    const bestand = { site: {}, kleuren: {}, themas: {}, menu: null, footer: null, rijen: [] };
+    const bestand = { site: {}, stijl: {}, kleuren: {}, themas: {}, menu: null, footer: null, rijen: [] };
 
     for (const blok of splitsInBlokken(tekst)) {
         const rijen = (bestand.footer ?? bestand).rijen;
@@ -47,6 +47,7 @@ function leesBestand(tekst, basis) {
 
         switch (blok.naam) {
             case 'site':
+            case 'stijl':
             case 'kleuren':
                 Object.assign(bestand[blok.naam], leesInstellingen(blok.regels));
                 break;
@@ -86,6 +87,9 @@ function leesBestand(tekst, basis) {
         }
     }
 
+    controleerRegels(bestand.site, 'site', SITE_REGELS, { stijl: STIJL_REGELS });
+    controleerRegels(bestand.stijl, 'stijl', STIJL_REGELS, { site: SITE_REGELS });
+
     // Het logo is een pad; dat moet gelden vanaf het bestand waarin het staat.
     if (bestand.site.logo) bestand.site.logo = pad(bestand.site.logo, basis);
     return bestand;
@@ -101,6 +105,17 @@ function leesInstellingen(regels) {
         instellingen[sleutel] = regel.slice(dubbelepunt + 1).trim();
     }
     return instellingen;
+}
+
+// Elke regel hoort in één blok. Een regel in het verkeerde blok krijgt een melding die zegt waar hij wel hoort.
+function controleerRegels(instellingen, blok, toegestaan, elders) {
+    for (const naam of Object.keys(instellingen)) {
+        if (toegestaan.includes(naam)) continue;
+        const ander = Object.keys(elders).find(b => elders[b].includes(naam));
+        throw new Error(ander
+            ? `"${naam}:" hoort in [${ander}], niet in [${blok}]`
+            : `"${naam}:" bestaat niet in [${blok}]; kies uit ${toegestaan.join(', ')}`);
+    }
 }
 
 // "achtergrond=primair schaal=2" → { achtergrond: 'primair', schaal: '2' }
@@ -230,7 +245,7 @@ function pad(adres, basis) {
 
 function zetTitelEnBeschrijving(site) {
     for (const naam of ['titel', 'thema', 'font-koppen', 'font-tekst']) {
-        if (!site[naam]) throw new Error(`"${naam}:" ontbreekt in [site]`);
+        if (!site[naam]) throw new Error(`"${naam}:" ontbreekt in [${SITE_REGELS.includes(naam) ? 'site' : 'stijl'}]`);
     }
     document.title = site.titel;
     if (site.beschrijving) {
@@ -241,7 +256,7 @@ function zetTitelEnBeschrijving(site) {
     }
 }
 
-// De optionele regels in [site] voor de vorm van de site. Elke regel zet een CSS-variabele;
+// De optionele regels in [site] en [stijl] voor de vorm van de site. Elke regel zet een CSS-variabele;
 // zonder de regel geldt de standaard uit styles.css (bovenaan, bij :root).
 //   lengte: een getal (pixels) of een CSS-maat, zoals 2rem of clamp(1rem, 3vw, 2rem)
 //   tijd:   een getal (seconden) of een CSS-tijd, zoals 300ms
@@ -258,8 +273,15 @@ const VORM = {
     'invagen-afstand':   { variabele: '--reveal-distance', soort: 'lengte' },
     'invagen-na-elkaar': { variabele: '--reveal-stagger', soort: 'tijd' },
 };
-const SITE_REGELS = ['naam', 'logo', 'titel', 'beschrijving', 'font-koppen', 'font-tekst', 'thema',
-    ...Object.keys(VORM), 'invagen', 'font-wachttijd'];
+// [stijl] heeft precies wat je op stijl.html kiest, zodat je de uitvoer daarvan in zijn geheel overneemt.
+// [site] heeft de rest: wat bij de site hoort en de maten die je niet in de stijlkiezer kiest.
+const STIJL_REGELS = ['font-koppen', 'font-tekst', 'thema', 'hoeken', 'ruimte', 'invagen'];
+const SITE_REGELS = ['naam', 'logo', 'titel', 'beschrijving',
+    ...Object.keys(VORM).filter(naam => !STIJL_REGELS.includes(naam)), 'font-wachttijd'];
+
+// Wat site.md (en de pagina) in [stijl] en [kleuren] zet, zonder de keuze uit de stijlkiezer.
+// De stijlkiezer vult hiermee aan wat de bezoeker niet zelf kiest.
+let siteStijl = { stijl: {}, kleuren: {} };
 
 // "licht rond" bij --rond → "--rond-licht-rond"
 const woordVariabele = (variabele, woord) => `${variabele}-${woord.replaceAll(' ', '-')}`;
@@ -267,8 +289,6 @@ const woordVariabele = (variabele, woord) => `${variabele}-${woord.replaceAll(' 
 let siteInvagen = 'aan';
 
 function zetVorm(site) {
-    const onbekend = Object.keys(site).find(naam => !SITE_REGELS.includes(naam));
-    if (onbekend) throw new Error(`"${onbekend}:" bestaat niet in [site]; kies uit ${SITE_REGELS.join(', ')}`);
     const root = document.documentElement;
 
     for (const [naam, { variabele, soort, woorden = [] }] of Object.entries(VORM)) {
@@ -318,7 +338,7 @@ const ROLLEN = ['achtergrond', 'tekst', 'koppen', 'accent', 'knoptekst'];
 
 // Zet de kleuren van een thema op een element (pagina, sectie of footer), en daarna de losse
 // opties die ervan afwijken, zoals accent=primair of patroonkleur=licht.
-// Wat een element niet zelf zet, erft het van de pagina (het thema uit [site]).
+// Wat een element niet zelf zet, erft het van de pagina (het thema uit [stijl]).
 function zetKleurrollen(element, opties, stijl) {
     if (opties.thema) {
         const thema = stijl.themas[opties.thema];
@@ -685,7 +705,8 @@ async function laadTekst(adres) {
         const pagina = leesBestand(paginaTekst, paginaAdres);
 
         // Wat de pagina zelf instelt, gaat voor op site.md. [menu] en [footer] gaan in hun geheel.
-        const instellingen = { ...site.site, ...pagina.site };
+        const instellingen = { ...site.site, ...site.stijl, ...pagina.site, ...pagina.stijl };
+        siteStijl = { stijl: { ...site.stijl, ...pagina.stijl }, kleuren: { ...site.kleuren, ...pagina.kleuren } };
         const stijl = {
             kleuren: { ...site.kleuren, ...pagina.kleuren },
             themas: { ...site.themas, ...pagina.themas },

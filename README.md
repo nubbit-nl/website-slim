@@ -35,6 +35,9 @@ naam: Nubbit Slim
 logo: images/logo.svg
 titel: Nubbit Slim · een professionele website  ← tabblad en Google
 beschrijving: Korte omschrijving voor Google.
+breedte: 1200                                   ← optioneel, zie Vorm hieronder
+
+[stijl]                                         ← wat je op Kies je stijl kiest
 font-koppen: Fraunces                           ← naam zoals op fonts.bunny.net (dezelfde als Google Fonts)
 font-tekst: Manrope
 thema: licht                                    ← thema van de pagina, menubalk en secties zonder thema
@@ -56,27 +59,29 @@ accent: accent          ← labels, ==accent==, opsommingstekens, citaatstreep, 
 knoptekst: donker       ← tekst op een knop (die de accentkleur heeft)
 ```
 
-**Vorm (optioneel, in `[site]`).** Zonder deze regels geldt de standaard uit `code/styles.css`; `site.md` noemt ze allemaal met de standaardwaarde. Een getal is een aantal pixels (maat) of seconden (tijd); een CSS-waarde als `2rem`, `clamp(1rem, 3vw, 2rem)` of `300ms` mag ook. Een onbekende regel of waarde geeft een rode foutmelding.
+**`[stijl]` en `[site]`.** In `[stijl]` en `[kleuren]` staat precies wat je op `stijl.html` kiest: letters, thema, `hoeken`, `ruimte`, `invagen` en de zes kleuren. Die pagina levert beide blokken compleet op, dus je vervangt ze in `site.md` in hun geheel. Al het andere staat in `[site]`. Een regel in het verkeerde blok geeft een foutmelding die zegt waar hij wel hoort.
 
-| Regel | Mogelijke waarden | Standaard | Doet |
-|---|---|---|---|
-| `breedte:` | maat | `1200` | Maximale breedte van de inhoud |
-| `marge:` | maat | `1.25rem` | Minimale ruimte tot de schermrand |
-| `menuhoogte:` | maat | `72` | Hoogte van de menubalk |
-| `hoeken:` | `recht`, `licht rond`, `rond`, `heel rond` of een maat | `rond` (12) | Hoeken van kaarten en afbeeldingen; knoppen en velden krijgen de helft |
-| `ruimte:` | `compact`, `normaal`, `ruim` of een maat | `normaal` | Ruimte boven en onder een sectie |
-| `ruimte-naast:` | `compact`, `normaal`, `ruim` of een maat | `normaal` | Ruimte tussen twee secties naast elkaar (per kant) |
-| `invagen:` | `aan`, `uit` | `aan` | Blokken vagen in bij het scrollen |
-| `invagen-duur:` | tijd | `0.5` | Duur van het invagen per blok |
-| `invagen-afstand:` | maat | `32` | Hoe ver een blok omhoog schuift tijdens het invagen |
-| `invagen-na-elkaar:` | tijd | `0.1` | Tijd tussen het begin van twee blokken in een rij |
-| `font-wachttijd:` | seconden | `1` | Hoe lang de pagina maximaal op de fonts en patronen wacht |
+**Vorm (optioneel).** Zonder deze regels geldt de standaard uit `code/styles.css`; `site.md` noemt ze allemaal met de standaardwaarde. Een getal is een aantal pixels (maat) of seconden (tijd); een CSS-waarde als `2rem`, `clamp(1rem, 3vw, 2rem)` of `300ms` mag ook. Een onbekende regel of waarde geeft een rode foutmelding.
 
-De stijlkiezer volgt `hoeken`, `ruimte` en `invagen` uit `site.md`, tot de bezoeker er zelf een kiest.
+| Regel | Blok | Mogelijke waarden | Standaard | Doet |
+|---|---|---|---|---|
+| `breedte:` | `[site]` | maat | `1200` | Maximale breedte van de inhoud |
+| `marge:` | `[site]` | maat | `1.25rem` | Minimale ruimte tot de schermrand |
+| `menuhoogte:` | `[site]` | maat | `72` | Hoogte van de menubalk |
+| `hoeken:` | `[stijl]` | `recht`, `licht rond`, `rond`, `heel rond` of een maat | `rond` (12) | Hoeken van kaarten en afbeeldingen; knoppen en velden krijgen de helft |
+| `ruimte:` | `[stijl]` | `compact`, `normaal`, `ruim` of een maat | `normaal` | Ruimte boven en onder een sectie |
+| `ruimte-naast:` | `[site]` | `compact`, `normaal`, `ruim` of een maat | `normaal` | Ruimte tussen twee secties naast elkaar (per kant) |
+| `invagen:` | `[stijl]` | `aan`, `uit` | `aan` | Blokken vagen in bij het scrollen |
+| `invagen-duur:` | `[site]` | tijd | `0.5` | Duur van het invagen per blok |
+| `invagen-afstand:` | `[site]` | maat | `32` | Hoe ver een blok omhoog schuift tijdens het invagen |
+| `invagen-na-elkaar:` | `[site]` | tijd | `0.1` | Tijd tussen het begin van twee blokken in een rij |
+| `font-wachttijd:` | `[site]` | seconden | `1` | Hoe lang de pagina maximaal op de fonts en patronen wacht |
+
+De stijlkiezer volgt `[stijl]` en `[kleuren]` uit `site.md`, tot de bezoeker zelf iets kiest.
 
 **Tip:** geef kleuren een naam naar hun *rol* (licht, donker, primair …), niet naar hun tint (groen, rood …). Dan vervang je het hele palet zonder dat er een thema hoeft te veranderen. De stijlkiezer werkt zo.
 
-Verplicht zijn `titel`, `thema`, `font-koppen` en `font-tekst`.
+Verplicht zijn `titel` (in `[site]`) en `thema`, `font-koppen` en `font-tekst` (in `[stijl]`).
 
 **Alles wat per klant verschilt, staat in `site.md`** (en in de `.md`-bestanden en `images/`). `code/` is voor elke site hetzelfde. Ontbreekt er één, of klopt er iets niet (onbekende kleurnaam, fout in de opbouw), dan staat er een rode foutmelding bovenaan de pagina. Zonder `naam`, `logo` en `[menu]` is er geen menubalk. Het menu is een lijst met links; de footer is vrije tekst:
 
@@ -98,7 +103,7 @@ Site gemaakt met [Nubbit Slim](https://slim.nubbit.nl)
 
 De footer bestaat uit gewone rijen en secties (zie hieronder), alleen met minder ruimte en een kleinere letter. Alles na `[footer]` hoort bij de footer, dus `[footer]` staat altijd als laatste in het bestand.
 
-**Per pagina afwijken:** zet hetzelfde blok in de `.md` van die pagina. Bij `[site]` en `[kleuren]` gelden alleen de regels die je daar noemt; `[thema …]`, `[menu]` en `[footer]` worden in hun geheel vervangen.
+**Per pagina afwijken:** zet hetzelfde blok in de `.md` van die pagina. Bij `[site]`, `[stijl]` en `[kleuren]` gelden alleen de regels die je daar noemt; `[thema …]`, `[menu]` en `[footer]` worden in hun geheel vervangen.
 
 ## Rijen en secties
 
@@ -124,7 +129,7 @@ De footer bestaat uit gewone rijen en secties (zie hieronder), alleen met minder
 
 | Optie | Mogelijke waarden | Zonder deze optie | Doet |
 |---|---|---|---|
-| `thema=` | een thema uit `site.md`: `licht`, `zacht`, `donker`, `primair`, `secundair`, `accent` | het thema uit `[site]` | Alle kleuren van de sectie |
+| `thema=` | een thema uit `site.md`: `licht`, `zacht`, `donker`, `primair`, `secundair`, `accent` | het thema uit `[stijl]` | Alle kleuren van de sectie |
 | `achtergrond=`, `tekst=`, `koppen=`, `accent=`, `knoptekst=` | een kleur uit `[kleuren]` | de kleur uit het thema | Eén rol van het thema overschrijven |
 | `patroon=` | pad naar een SVG, zie de lijst hieronder | geen patroon | Herhaald patroon. Hetzelfde patroon in twee secties van een rij loopt naadloos door |
 | `patroonkleur=` | een kleur uit `[kleuren]` | de achtergrondkleur, net iets donkerder (op licht) of lichter (op donker) | Kleur van het patroon |

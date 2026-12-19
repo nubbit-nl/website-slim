@@ -7,7 +7,7 @@
      --font-koppen, --font-tekst
    Ontbreekt er één, dan meldt de pagina dat.
 
-   De waarden hieronder zijn de standaard. Elke regel kan in [site] in site.md anders
+   De waarden hieronder zijn de standaard. Elke regel kan in [site] of [stijl] in site.md anders
    (tussen haakjes de naam daar); script.js zet dan de variabele op <html>.
    Een woord in site.md (hoeken: rond) kiest de variabele met dat woord (--rond-rond). */
 :root {
@@ -256,7 +256,7 @@ button.knop { font-family: inherit; line-height: inherit; }   /* een <button> er
     transition-delay: calc(var(--volgorde, 0) * var(--reveal-stagger)); /* --volgorde: zie activeerInvagen in script.js */
 }
 .js .reveal.visible { opacity: 1; transform: none; }
-/* invagen: uit in [site]; de stijlkiezer gebruikt hetzelfde attribuut */
+/* invagen: uit in [stijl]; de stijlkiezer gebruikt hetzelfde attribuut */
 .js[data-invagen="uit"] .reveal { opacity: 1; transform: none; transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
