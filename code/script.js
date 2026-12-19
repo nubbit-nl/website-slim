@@ -347,11 +347,15 @@ function isDonker(hex) {
 // en zonder dat het IP-adres van de bezoeker wordt bewaard. Geeft een belofte terug die klaar is als
 // het stylesheet binnen is. Een onbekende fontnaam (of geen verbinding) geeft een foutmelding op de pagina.
 const FONTDIENST = 'https://fonts.bunny.net';
+// Bunny's eigen adresvorm: css?family=naam:400,600|andere-naam:400. (De Google-vorm css2?family=…&family=…
+// gaat bij Bunny mis zodra er meer letters in één aanvraag staan.)
+const fontAanvraag = lijst => `${FONTDIENST}/css?family=${lijst.map(([naam, gewichten]) =>
+    `${naam.toLowerCase().replaceAll(' ', '-')}:${gewichten}`).join('|')}&display=swap`;
 function laadFont(naam, cssVariabele, gewichten) {
     document.documentElement.style.setProperty(cssVariabele, `'${naam}'`);
     const link = Object.assign(document.createElement('link'), {
         rel: 'stylesheet',
-        href: `${FONTDIENST}/css2?family=${naam.replaceAll(' ', '+')}${gewichten}&display=swap`,
+        href: fontAanvraag([[naam, gewichten]]),
         crossOrigin: 'anonymous',   // zodat we hieronder in het stylesheet mogen kijken
     });
     document.head.append(link);
@@ -694,8 +698,8 @@ async function laadTekst(adres) {
         zetKleuren(stijl.kleuren);
         zetKleurrollen(document.documentElement, { thema: instellingen.thema }, stijl);
         fontsGeladen = Promise.all([
-            laadFont(instellingen['font-koppen'], '--font-koppen', ''),
-            laadFont(instellingen['font-tekst'], '--font-tekst', ':wght@400;600'),
+            laadFont(instellingen['font-koppen'], '--font-koppen', '400'),
+            laadFont(instellingen['font-tekst'], '--font-tekst', '400,600'),
         ]);
         zetStijlkeuze();
 

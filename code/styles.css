@@ -15,7 +15,10 @@
     --marge: 1.25rem;                           /* (marge) minimale ruimte tot de schermrand */
     --menu-h: 72px;                             /* (menuhoogte) hoogte van de menubalk */
 
-    --rond: var(--rond-rond);                   /* (hoeken) kaarten en afbeeldingen; knoppen en velden de helft */
+    --rond: var(--rond-rond);                   /* (hoeken) kaarten en afbeeldingen */
+    /* Knoppen en velden: bij heel rond een capsule (de browser kapt de ronding af op de halve hoogte),
+       bij licht rond en rond ongeveer een kwart en de helft daarvan */
+    --rond-klein: calc(var(--rond) * .85);
     --rond-recht: 0px;
     --rond-licht-rond: 6px;
     --rond-rond: 12px;
@@ -155,7 +158,7 @@ blockquote { padding-left: 1.25rem; border-left: 2px solid var(--accent); font: 
 
 /* Vorm van alle knoppen, en van de menu-items (die de vorm alleen bij hover laten zien).
    .knop werkt op een link uit de markdown én op een <button class="knop"> in een [html]-blok. */
-.knop, .menubalk nav a { padding: .45rem .9rem; border-radius: calc(var(--rond) / 2); font-size: .95rem; text-decoration: none; }
+.knop, .menubalk nav a { padding: .45rem .9rem; border-radius: var(--rond-klein); font-size: .95rem; text-decoration: none; }
 
 /* Knoppen ([tekst](adres){.knop}). Knoppen op opeenvolgende regels staan samen in .knoppen:
    de eerste in accentkleur, de volgende rustiger. */

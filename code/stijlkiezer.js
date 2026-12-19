@@ -176,8 +176,11 @@ function deelLink() {
 const ontsnap = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Fonts laden; elk font maar één keer
-const fontAdres = lijst => `${FONTDIENST}/css2?` + [...new Set(lijst.flatMap(f =>
-    [`family=${f.kop.replaceAll(' ', '+')}`, `family=${f.tekst.replaceAll(' ', '+')}:wght@400;600`]))].join('&') + '&display=swap';
+const fontAdres = lijst => {   // per letter de zwaarste vraag: een tekstletter heeft ook 600 nodig
+    const nodig = new Map();
+    lijst.forEach(f => { nodig.has(f.kop) || nodig.set(f.kop, '400'); nodig.set(f.tekst, '400,600'); });
+    return fontAanvraag([...nodig]);
+};
 const geladen = new Set();
 function laadFonts(lijst) {
     const nieuw = lijst.filter(f => !geladen.has(f.id));
@@ -486,7 +489,7 @@ function maakLetterkiezer(kaart, kies) {
         }
         if (!wacht.size) return;
         document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet',
-            href: `${FONTDIENST}/css2?${[...wacht].map(n => `family=${n.replaceAll(' ', '+')}`).join('&')}&display=swap` }));
+            href: fontAanvraag([...wacht].map(n => [n, '400'])) }));
         wacht.clear();
     }, { rootMargin: '120px 0px' });
     Object.values(lijsten).forEach(l => [...l.children].forEach(o => waarnemer.observe(o)));
@@ -662,11 +665,11 @@ function maakOverzicht(plek) {
     plek.classList.add('sk-overzicht');
     plek.innerHTML = [
         blok('kleur', '1 · Kleur', 'Twaalf paletten', 'Elk palet heeft dezelfde zes rollen: licht, zacht, donker, primair, secundair en accent. Daardoor past elk palet op elke pagina. Klik op <b>Kies</b> om het meteen te zien, of maak hieronder je eigen palet.',
-            `<div class="sk-raster sk-r-palet">${PALETTEN.map(paletKaart).join('')}</div>${eigenPaletKaart()}`),
+            `<div class="sk-raster sk-r-palet">${PALETTEN.map(paletKaart).join('')}</div><div class="sk-vormen sk-basis">${vormKeuze('basis')}</div>${eigenPaletKaart()}`),
         blok('letters', '2 · Letters', 'Veertien lettercombinaties', 'Een letter met karakter voor de koppen en een rustige letter voor de lopende tekst. Allemaal gratis, en geladen zonder cookies. Liever zelf combineren? Dat kan onder de voorbeelden.',
             `<div class="sk-raster sk-r-font">${FONTS.map(fontKaart).join('')}</div>${eigenFontKaart()}`),
         blok('vorm', '3 · Vorm', 'Hoeken, ruimte en beweging', 'Kleine knoppen met groot effect. In het venster hieronder zie je de homepagina in alles wat je tot nu toe hebt gekozen.',
-            `<div class="sk-vormen">${Object.keys(SEGMENTEN).map(vormKeuze).join('')}</div>${maakKijker()}`),
+            `<div class="sk-vormen">${Object.keys(SEGMENTEN).filter(k => k !== 'basis').map(vormKeuze).join('')}</div>${maakKijker()}`),
         blok('samenvatting', '4 · Samen', 'Jouw keuze', 'Dit is wat je hebt gekozen. Kopieer het, of stuur het direct per mail. Met de link ziet de ontvanger deze pagina precies zoals jij hem nu ziet.',
             `<div class="sk-samenvatting kaart"><pre data-samenvatting></pre>
              <label class="sk-veld"><span>Opmerkingen (wat vind je mooi, wat juist niet?)</span><textarea data-notitie placeholder="Bijvoorbeeld: palet Bosrijk, maar dan met wat meer geel…"></textarea></label>
